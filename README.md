@@ -20,8 +20,3 @@
 | 08 | Реалізувати делегати, лямбда-вирази та події сповіщення (`TourFilter`, `AvailabilityChanged`). | [Program.cs](Labs/Lab08/Program.cs) · [csproj](Labs/Lab08/TravelAgency.Lab08.csproj) |
 | 09 | Застосувати сучасні можливості C# (`record`, `record struct`, pattern matching, ranges). | [Program.cs](Labs/Lab09/Program.cs) · [csproj](Labs/Lab09/TravelAgency.Lab09.csproj) |
 | 10 | Реалізувати обробку винятків і контроль вільних місць (`NoAvailableSeatsException`, `BookingService`). | [Program.cs](Labs/Lab10/Program.cs) · [csproj](Labs/Lab10/TravelAgency.Lab10.csproj) |
-
-## Запуск
-
-```bash
-dotnet run --project Labs/Lab01/TravelAgency.Lab01.csproj
