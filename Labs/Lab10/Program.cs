@@ -1,39 +1,55 @@
 using TravelAgency;
 
-var service = new BookingService();
-var seats = 2;
-var date = DateOnly.FromDateTime(DateTime.Today.AddDays(10));
+var booking = new BookingService();
+var seatsLeft = 2;
+var departureDate = DateOnly.FromDateTime(DateTime.Today.AddDays(10));
 
-service.TryBook("TR-10", ref seats, 15000m, date, 1);
-service.TryBook("TR-10", ref seats, 15000m, date, 5);
-service.TryBook("TR-10", ref seats, -50m, date, 1);
+booking.Book("TR-10", ref seatsLeft, 15000m, departureDate, 1);
+booking.Book("TR-10", ref seatsLeft, 15000m, departureDate, 1);
+booking.Book("TR-10", ref seatsLeft, 15000m, departureDate, 1);
 
 namespace TravelAgency
 {
-    public sealed class NoAvailableSeatsException(string code) : Exception($"Немає місць для туру {code}.");
+    public sealed class NoAvailableSeatsException(string code, int seatsLeft)
+        : Exception($"Для туру {code} більше немає вільних місць (залишок: {seatsLeft}).");
 
     public sealed class BookingService
     {
-        public void TryBook(string code, ref int seatsLeft, decimal price, DateOnly departure, int count)
+        public void Book(string code, ref int seatsLeft, decimal price, DateOnly departure, int count)
         {
             try
             {
-                if (count <= 0) throw new ArgumentOutOfRangeException(nameof(count));
-                if (price <= 0m) throw new ArgumentOutOfRangeException(nameof(price));
-                if (departure < DateOnly.FromDateTime(DateTime.Today)) throw new ArgumentException("Дата в минулому.", nameof(departure));
-                if (seatsLeft < count) throw new NoAvailableSeatsException(code);
+                ValidateRequest(code, price, departure, count);
+
+                if (seatsLeft < count)
+                    throw new NoAvailableSeatsException(code, seatsLeft);
 
                 seatsLeft -= count;
-                Console.WriteLine($"[Lab10] Заброньовано, вільних місць: {seatsLeft}");
+                Console.WriteLine($"[Lab10] Заброньовано {code} ({count} місць, {price:F2} грн) | вільних місць: {seatsLeft}");
             }
             catch (NoAvailableSeatsException ex)
             {
-                Console.WriteLine($"[Lab10] Місця вичерпано ({ex.Message}), вільних місць: {seatsLeft}");
+                Console.WriteLine($"[Lab10] {ex.Message}");
             }
-            catch (ArgumentException ex)
+            catch (Exception ex)
             {
-                Console.WriteLine($"[Lab10] Некоректні дані ({ex.ParamName}): {ex.Message}");
+                Console.WriteLine($"[Lab10] Помилка бронювання {code}: {ex.Message}");
             }
+        }
+
+        private static void ValidateRequest(string code, decimal price, DateOnly departure, int count)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+                throw new ArgumentException("Не вказано код туру.");
+
+            if (count <= 0)
+                throw new ArgumentException("Кількість місць має бути більшою за 0.");
+
+            if (price <= 0m)
+                throw new ArgumentException("Ціна туру має бути більшою за 0.");
+
+            if (departure < DateOnly.FromDateTime(DateTime.Today))
+                throw new ArgumentException("Дата вильоту вже минула.");
         }
     }
 }
